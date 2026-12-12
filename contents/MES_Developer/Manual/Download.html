@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MES 프로젝트 파일 다운로드 - Smart MES Manual</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Pretendard:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --panel: #ffffff;
+            --panel-soft: #f8fafc;
+            --ink: #17202a;
+            --muted: #64748b;
+            --line: #d7dde8;
+            --accent: #137a7f;
+            --accent-soft: #e9f7f6;
+            --blue: #2864a8;
+            --blue-soft: #eef5fc;
+            --orange: #b85c18;
+            --green: #2e7d32;
+            --shadow: 0 10px 30px rgba(25, 35, 58, 0.08);
+            --code-bg: #0f172a;
+            --code-ink: #93c5fd;
+        }
+
+        body.dark-mode {
+            --bg: #111827;
+            --panel: #172033;
+            --panel-soft: #1d293d;
+            --ink: #edf2f7;
+            --muted: #a7b0c0;
+            --line: #2f3b52;
+            --accent: #4cc4bd;
+            --accent-soft: #183c40;
+            --blue: #60a5fa;
+            --blue-soft: #1e293b;
+            --orange: #f59e0b;
+            --green: #34d399;
+            --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+            --code-bg: #030712;
+            --code-ink: #60a5fa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: Arial, "Malgun Gothic", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--ink);
+            line-height: 1.7;
+            padding-bottom: 80px;
+        }
+
+        /* Top Sticky Interactive Navigation */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 10px 20px;
+        }
+        .nav-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--ink);
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+        .nav-brand-badge {
+            background: var(--accent);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .nav-groups {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Dropdown & Button Styles */
+        .nav-dropdown {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 6px;
+            margin-bottom: -6px;
+        }
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            color: var(--ink);
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover, .nav-dropdown:hover .nav-btn {
+            color: #ffffff;
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .nav-btn.active {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+        .nav-dropdown-content {
+            display: none;
+            position: absolute;
+            top: calc(100% - 2px);
+            left: 0;
+            min-width: 200px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 6px 0;
+            z-index: 1001;
+        }
+        .nav-dropdown-content::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: transparent;
+        }
+        .nav-dropdown:hover .nav-dropdown-content {
+            display: block;
+        }
+        .dropdown-item {
+            display: block;
+            padding: 8px 16px;
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .dropdown-item:hover {
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding-left: 20px;
+        }
+        .dropdown-item.active {
+            color: var(--accent);
+            background: var(--accent-soft);
+            font-weight: 700;
+        }
+
+        .nav-link-simple {
+            text-decoration: none;
+            color: var(--muted);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .nav-link-simple:hover {
+            color: var(--ink);
+            background-color: var(--panel-soft);
+            border-color: var(--line);
+        }
+        .nav-link-simple.active {
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+        .nav-link-simple.ref-link {
+            color: #fff;
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+        .nav-link-simple.ref-link:hover {
+            background: #0e5e62;
+        }
+        .nav-link-simple.download-link {
+            color: #fff;
+            background: var(--blue);
+            border-color: var(--blue);
+        }
+        .nav-link-simple.download-link:hover {
+            filter: brightness(0.92);
+        }
+        .nav-link-simple.download-link.active {
+            color: var(--blue);
+            background: var(--blue-soft);
+            border-color: var(--blue);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 20px;
+        }
+
+        /* Hero Header */
+        header {
+            background: #101826;
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 32px 36px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+            border-bottom: 5px solid var(--blue);
+            position: relative;
+        }
+        .badge-version {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.12);
+            color: #93c5fd;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        header h1 { font-size: 1.85rem; font-weight: 800; color: #ffffff; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .subtitle { color: #dbe3ef; font-size: 0.95rem; line-height: 1.6; }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px 22px;
+            box-shadow: var(--shadow);
+        }
+        .stat-title { font-size: 0.8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+        .stat-value { font-size: 1.45rem; font-weight: 800; margin: 4px 0; }
+        .stat-desc { font-size: 0.8rem; color: var(--muted); }
+
+        /* Section Container */
+        .section-card {
+            background-color: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 26px;
+            margin-bottom: 26px;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--line);
+            padding-bottom: 12px;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: var(--blue);
+            border-radius: 2px;
+        }
+
+        /* Download Cards */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .module-card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: var(--shadow);
+        }
+        .module-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--blue);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+        }
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .module-name {
+            font-family: Consolas, 'Fira Code', monospace;
+            font-weight: 800;
+            font-size: 0.95rem;
+            word-break: break-all;
+        }
+        .module-ver {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .module-title {
+            font-size: 1.05rem;
+            color: var(--ink);
+            margin: 8px 0 6px 0;
+            font-weight: 800;
+        }
+        .module-summary {
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+        .file-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+        .file-meta span {
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: Consolas, 'Fira Code', monospace;
+        }
+        .module-link-btn {
+            display: block;
+            text-align: center;
+            background: var(--blue-soft);
+            color: var(--blue);
+            border: 1px solid var(--blue);
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            transition: all 0.2s ease;
+        }
+        .module-link-btn:hover {
+            background: var(--blue);
+            color: #fff;
+        }
+        .module-link-btn.excel-btn {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+        .module-link-btn.excel-btn:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .analysis-box {
+            background: var(--accent-soft);
+            border-left: 4px solid var(--accent);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.88rem;
+            color: var(--ink);
+            margin-top: 12px;
+        }
+        .analysis-box ul, .analysis-box ol {
+            margin-left: 18px;
+            margin-top: 6px;
+        }
+        .analysis-box li {
+            margin-bottom: 4px;
+        }
+        .analysis-box code {
+            font-family: Consolas, monospace;
+            color: var(--accent);
+            background: var(--panel);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.82rem;
+            margin-top: 36px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <span>🏭 Smart MES Manual</span>
+                <span class="nav-brand-badge">Developer Docs</span>
+            </a>
+            <div class="nav-groups">
+                <a href="index.html" class="nav-link-simple">🏠 홈 (Index)</a>
+
+                <!-- 1. 기준정보 드롭다운 & 버튼 -->
+                <div class="nav-dropdown">
+                    <a href="index.html#sec-master" class="nav-btn">
+                        📋 기준정보 ▾
+                    </a>
+                    <div class="nav-dropdown-content">
+                        <a href="Process.html" class="dropdown-item">공정 관리 (Process)</a>
+                        <a href="Management.html" class="dropdown-item">기종 마스터 (Management)</a>
+                        <a href="MngSpec.html" class="dropdown-item">공정 사양 (MngSpec)</a>
+                        <a href="BillOfMaterial.html" class="dropdown-item">자재명세서 (BOM)</a>
+                        <a href="MngDisplay.html" class="dropdown-item">종합 대시보드 (Display)</a>
+                    </div>
+                </div>
+
+                <!-- 2. 생산/실적 드롭다운 & 버튼 -->
+                <div class="nav-dropdown">
+                    <a href="index.html#sec-prod" class="nav-btn">
+                        ⚙️ 생산/실적 ▾
+                    </a>
+                    <div class="nav-dropdown-content">
+                        <a href="InputPlan.html" class="dropdown-item">투입 계획 (InputPlan)</a>
+                        <a href="LotCreate.html" class="dropdown-item">LOT 생성 (LotCreate)</a>
+                        <a href="Result.html" class="dropdown-item">생산 실적 (Result)</a>
+                        <a href="Inspection.html" class="dropdown-item">검사 실적 (Inspection)</a>
+                        <a href="LotStop.html" class="dropdown-item">LOT 중지/해제 (LotStop)</a>
+                        <a href="MachineStop.html" class="dropdown-item">설비 비가동 (MachineStop)</a>
+                        <a href="Warehousing.html" class="dropdown-item">자재 입고/이동 (Warehousing)</a>
+                        <a href="EmployeeResult.html" class="dropdown-item">작업자 실적 (Employee)</a>
+                    </div>
+                </div>
+
+                <!-- 3. 시스템/공통 드롭다운 & 버튼 -->
+                <div class="nav-dropdown">
+                    <a href="index.html#sec-core" class="nav-btn">
+                        🔧 시스템/공통 ▾
+                    </a>
+                    <div class="nav-dropdown-content">
+                        <a href="Master.html" class="dropdown-item">마스터 관리 (MES_Master)</a>
+                        <a href="ADO.html" class="dropdown-item">DB 커넥션 (modADO)</a>
+                        <a href="Ext.html" class="dropdown-item">보안/템플릿 (modExt)</a>
+                        <a href="RibbonMenu.html" class="dropdown-item">리본 메뉴 (modRibbonMenu)</a>
+                        <a href="Sheet.html" class="dropdown-item">UI 유틸 (modSheet)</a>
+                        <a href="Upgrade.html" class="dropdown-item">런타임 핫패치 (modUpgrade)</a>
+                    </div>
+                </div>
+
+                <a href="References.html" class="nav-link-simple ref-link">📚 학습참고</a>
+                <a href="Download.html" class="nav-link-simple download-link active">⬇️ Download</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header>
+            <div class="badge-version">📦 Smart MES Package & Database Downloads</div>
+            <h1>⬇️ Excel VBA MES & MS-SQL 파일 다운로드</h1>
+            <p class="subtitle">
+                Excel VBA 기반 Smart MES 실행 파일(<code>MES20230221.xlsm</code>), 기초 데이터 파일(<code>DATA_20230221.xls</code>) 및 MS-SQL Server 데이터베이스 구축용 SQL 스크립트(<code>mssql/</code>)를 내려받을 수 있습니다.
+            </p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">전체 다운로드 파일</div>
+                <div class="stat-value" style="color: var(--blue);">5 개 파일</div>
+                <div class="stat-desc">Excel 2종 + MS-SQL 스크립트 3종</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">VBA 클라이언트</div>
+                <div class="stat-value" style="color: var(--accent);">MES20230221.xlsm</div>
+                <div class="stat-desc">매크로 포함 통합 문서 (약 4.21 MB)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">초기 기준정보 원본</div>
+                <div class="stat-value" style="color: var(--green);">DATA_20230221.xls</div>
+                <div class="stat-desc">16개 기준정보 테이블 시트 원본</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">MS-SQL 스크립트</div>
+                <div class="stat-value" style="color: var(--orange);">mssql/*.sql (3종)</div>
+                <div class="stat-desc">33 테이블 / 69 SP / 885 INSERT</div>
+            </div>
+        </div>
+
+        <!-- Section 1: Excel Files -->
+        <div class="section-card">
+            <h2 class="section-title">📊 1. Excel VBA MES 실행 및 데이터 파일</h2>
+            <div class="modules-grid">
+                <div class="module-card">
+                    <div>
+                        <div class="module-header">
+                            <span class="module-name" style="color: var(--accent);">MES20230221.xlsm</span>
+                            <span class="module-ver" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);">Excel 매크로 통합문서</span>
+                        </div>
+                        <h3 class="module-title">Smart MES Excel VBA 클라이언트</h3>
+                        <p class="module-summary">
+                            리본 메뉴, 14개 업무 화면 모듈 및 공통 ADO/UI/핫패치 VBA 모듈이 포함된 MES 메인 실행 파일입니다.
+                        </p>
+                        <div class="file-meta">
+                            <span>형식: .xlsm</span>
+                            <span>용량: 약 4.21 MB</span>
+                        </div>
+                    </div>
+                    <a href="../MES20230221.xlsm" download="MES20230221.xlsm" class="module-link-btn excel-btn">⬇️ MES20230221.xlsm 다운로드</a>
+                </div>
+
+                <div class="module-card">
+                    <div>
+                        <div class="module-header">
+                            <span class="module-name" style="color: var(--accent);">DATA_20230221.xls</span>
+                            <span class="module-ver" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);">기초 데이터 Excel</span>
+                        </div>
+                        <h3 class="module-title">MES 기준정보 샘플 데이터 원본</h3>
+                        <p class="module-summary">
+                            공정, 기종, BOM, 자재, 설비, 작업자, 알람, 불량코드 등 MES 테스트 및 초기 구축용 기준정보 원본 데이터입니다.
+                        </p>
+                        <div class="file-meta">
+                            <span>형식: .xls</span>
+                            <span>용량: 약 167.5 KB</span>
+                        </div>
+                    </div>
+                    <a href="../DATA_20230221.xls" download="DATA_20230221.xls" class="module-link-btn excel-btn">⬇️ DATA_20230221.xls 다운로드</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: MS-SQL Files -->
+        <div class="section-card">
+            <h2 class="section-title">🗄️ 2. MS-SQL Server 데이터베이스 스크립트 (mssql 폴더)</h2>
+            <div class="modules-grid">
+                <div class="module-card">
+                    <div>
+                        <div class="module-header">
+                            <span class="module-name" style="color: var(--blue);">MESDB_CREATE.sql</span>
+                            <span class="module-ver" style="background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue);">DDL + SP (Linux/WSL)</span>
+                        </div>
+                        <h3 class="module-title">MESDB 스키마 생성 스크립트</h3>
+                        <p class="module-summary">
+                            33개 정규화 테이블과 69개 저장 프로시저(SP)를 생성하는 스크립트입니다. DB 파일 경로가 <code>/mnt/data1/mssql_data/</code>(Linux/WSL 환경)로 지정되어 있습니다.
+                        </p>
+                        <div class="file-meta">
+                            <span>5,973 lines</span>
+                            <span>33 Tables / 69 SP</span>
+                            <span>약 389.7 KB</span>
+                        </div>
+                    </div>
+                    <a href="../mssql/MESDB_CREATE.sql" download="MESDB_CREATE.sql" class="module-link-btn">⬇️ MESDB_CREATE.sql 다운로드</a>
+                </div>
+
+                <div class="module-card">
+                    <div>
+                        <div class="module-header">
+                            <span class="module-name" style="color: var(--blue);">MESDB_20230221.sql</span>
+                            <span class="module-ver" style="background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue);">DDL + SP (Windows)</span>
+                        </div>
+                        <h3 class="module-title">MESDB 백업/Windows용 생성 스크립트</h3>
+                        <p class="module-summary">
+                            33개 테이블 및 69개 저장 프로시저(SP)를 생성하며, Windows SQL Server Express 기본 데이터 경로(<code>C:\Program Files\Microsoft SQL Server\...</code>)를 사용합니다.
+                        </p>
+                        <div class="file-meta">
+                            <span>5,973 lines</span>
+                            <span>33 Tables / 69 SP</span>
+                            <span>약 389.9 KB</span>
+                        </div>
+                    </div>
+                    <a href="../mssql/MESDB_20230221.sql" download="MESDB_20230221.sql" class="module-link-btn">⬇️ MESDB_20230221.sql 다운로드</a>
+                </div>
+
+                <div class="module-card">
+                    <div>
+                        <div class="module-header">
+                            <span class="module-name" style="color: var(--blue);">DATA_20230221_insert.sql</span>
+                            <span class="module-ver" style="background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue);">초기 데이터 INSERT</span>
+                        </div>
+                        <h3 class="module-title">기준정보 초기 데이터 적재 스크립트</h3>
+                        <p class="module-summary">
+                            <code>DATA_20230221.xls</code>에서 추출된 16개 기준정보 테이블(Alarm, BillOfMaterial, Code, Process, Material 등)의 초기 데이터 885건 INSERT 문입니다.
+                        </p>
+                        <div class="file-meta">
+                            <span>920 lines</span>
+                            <span>885 INSERTs</span>
+                            <span>약 192.0 KB</span>
+                        </div>
+                    </div>
+                    <a href="../mssql/DATA_20230221_insert.sql" download="DATA_20230221_insert.sql" class="module-link-btn">⬇️ DATA_20230221_insert.sql 다운로드</a>
+                </div>
+            </div>
+
+            <div class="analysis-box">
+                <strong>💡 설치 및 데이터베이스 적용 권장 순서</strong>
+                <ol>
+                    <li>사용 환경(Windows SQL Server Express 또는 Linux/WSL)에 맞춰 <code>MESDB_20230221.sql</code> 또는 <code>MESDB_CREATE.sql</code>을 실행하여 <code>MESDB</code> 데이터베이스, 테이블(33개) 및 저장 프로시저(69개)를 생성합니다.</li>
+                    <li><code>USE [MESDB]</code> 선택 후 <code>DATA_20230221_insert.sql</code>을 실행하여 기준정보 샘플 데이터를 적재합니다. (원본 데이터 확인/편집이 필요한 경우 <code>DATA_20230221.xls</code> 참고)</li>
+                    <li><code>MES20230221.xlsm</code> 파일을 열고 매크로 사용을 허용한 뒤, DB 연결 설정(<code>modADO</code> 참고)을 확인하여 실행합니다.</li>
+                </ol>
+            </div>
+        </div>
+
+        <footer>
+            <p>© Smart MES Enterprise Development Team. Complete Package Download Center.</p>
+        </footer>
+    </div>
+
+    <script>
+        function syncTheme() {
+            try {
+                if (window.parent && window.parent.document.body.classList.contains('dark-mode')) {
+                    document.body.classList.add('dark-mode');
+                } else if (localStorage.getItem('theme') === 'dark') {
+                    document.body.classList.add('dark-mode');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                }
+            } catch(e) {}
+        }
+        syncTheme();
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'THEME_CHANGE') {
+                if (event.data.theme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
