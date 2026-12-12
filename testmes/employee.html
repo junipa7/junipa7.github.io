@@ -1,0 +1,7 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>testmes</title><link rel="stylesheet" href="mes.css"></head><body>
+<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
+const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('employee','작업자별생산실적');
+let sd=M.now().slice(0,8)+'01',ed=M.now().slice(0,10);const box=h('div');
+b.append(h('div',{class:'bar'},h('label',{},'조회기간'),inp(sd,v=>{sd=v;draw()},{type:'date',value:sd}),'-',inp(ed,v=>{ed=v;draw()},{type:'date',value:ed})),box);
+function draw(){const r=P.empReport(sd,ed);box.replaceChildren(tb(['작업자','공정','작업시간(분)','투입수량','불량수량','입고수량','중지횟수'],r,{cls:i=>r[i][1]=='인별합계'?'cur':''}))}draw();
+});</script></body></html>

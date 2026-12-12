@@ -1,0 +1,8 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>testmes</title><link rel="stylesheet" href="mes.css"></head><body>
+<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
+const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('mngspec','기종사양');
+const m=q.get('m')||M.T('Management')[0].Management;b.append(mngSel(m));
+grid(b,'ManagementSpec',{cols:['Process','Spec','Value','Min','Max','EventUser'],ro:['EventUser'],flt:r=>r.Management==m,def:()=>({Management:m,Process:40}),
+ opts:{Process:()=>M.T('Process').filter(p=>p.Type=='검사공정').map(p=>String(p.Process)),Spec:()=>M.T('Spec').map(s=>[String(s.Spec),s.Spec+' '+s.Name]),Value:r=>{const s=M.get('Spec',r.Spec);return s&&s.Type=='선택'?s.COMBO.split(','):null}},
+ auto:(r,c)=>{if(c!='Value')return;const s=M.get('Spec',r.Spec),v=parseFloat(r.Value);if(s&&s.Type=='숫자'&&!isNaN(v)){r.Min=Math.round(v*.9);r.Max=Math.round(v*1.1)}else{r.Min=0;r.Max=0}}});
+});</script></body></html>

@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>testmes</title><link rel="stylesheet" href="mes.css"></head><body>
+<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
+const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('machinestop','설비중지입력');
+let mc=M.T('Machine')[0].Machine,sc=M.T('Code').find(c=>c.KeyID=='Machine.StopCode').Name;const box=h('div');
+b.append(h('div',{class:'bar'},h('label',{},'설비'),dd(M.T('Machine').map(m=>[m.Machine,m.Machine+' '+m.Name]),mc,v=>{mc=v;draw()}),h('label',{},'중지종류'),dd(M.T('Code').filter(c=>c.KeyID=='Machine.StopCode').map(c=>c.Name),sc,v=>sc=v),
+ btn('설비 중지',()=>run(async()=>{await P.machStop(mc,sc,prompt('중지사유 (5글자 이상)')||'');draw()})),btn('중지 해제',()=>run(async()=>{const m=M.get('Machine',mc);if(m.Status!='STOP')return toast('중지 중이 아닙니다');await P.machRelease(m.StopID,prompt('해제사유 (5글자 이상)')||'');draw()}),'s')),box);
+function draw(){const m=M.get('Machine',mc),H=M.T('MachineStop').filter(x=>x.Machine==mc).reverse();box.replaceChildren(h('p',{},`${m.Name} · 공정 ${m.Process} · 상태: `,h('b',{class:m.Status=='STOP'?'ng':'ok'},m.Status)),
+ tb(['StopID','중지종류','상태','중지시간','중지사유','중지자','이전상태','해제시간','해제사유','해제자'],H.map(x=>[x.StopID,x.StopCode,x.Status,x.StopTime,x.StopReason,x.StopWorker,x.PrevStatus,x.ReleaseTime,x.ReleaseReason,x.ReleaseWorker])),
+ h('h3',{},'설비 Loss 집계'),tb(['일자','Loss','시간(초)'],M.T('MachineLoss').filter(x=>x.Machine==mc).map(x=>[x.SumDate,x.Loss,x.LossTime])))}draw();
+});</script></body></html>

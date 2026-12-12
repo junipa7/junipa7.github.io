@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>MES 생산관리</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6f9;--fg:#1c2230;--cd:#fff;--bd:#d3d8e2;--ac:#1f5fbf;--mu:#68718a;--hd:#e7ebf2;--bad:#c62828;--ok:#1b7a3a;--hi:#fff6c9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13161c;--fg:#e5e8ef;--cd:#1c212a;--bd:#343b49;--ac:#6aa3ff;--mu:#98a1b5;--hd:#262c38;--bad:#ff7b7b;--ok:#62d98a;--hi:#3a3517}}
+:root[data-theme=dark]{--bg:#13161c;--fg:#e5e8ef;--cd:#1c212a;--bd:#343b49;--ac:#6aa3ff;--mu:#98a1b5;--hd:#262c38;--bad:#ff7b7b;--ok:#62d98a;--hi:#3a3517}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,"Malgun Gothic",sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:8px 14px;background:var(--cd);border-bottom:1px solid var(--bd)}
+header b{font-size:16px}header span{color:var(--mu);margin-left:auto;font-size:12px}
+nav{display:flex;overflow-x:auto;background:var(--cd);border-bottom:1px solid var(--bd)}
+nav a{padding:9px 13px;white-space:nowrap;cursor:pointer;color:var(--mu);border-bottom:3px solid transparent}
+nav a.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+main{padding:12px 14px;max-width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.bar label{color:var(--mu);font-size:12px}
+input,select,textarea{font:inherit;color:inherit;background:var(--cd);border:1px solid var(--bd);border-radius:4px;padding:3px 6px;max-width:100%}
+input[type=number]{width:90px}
+button{font:inherit;padding:4px 12px;border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:4px;cursor:pointer}
+button.s{background:transparent;color:var(--ac)}button.x{padding:0 6px;background:none;color:var(--bad);border-color:var(--bd)}
+.sc{overflow-x:auto;background:var(--cd);border:1px solid var(--bd);border-radius:6px;margin:6px 0}
+table{border-collapse:collapse;width:100%}
+th,td{padding:4px 8px;border-bottom:1px solid var(--bd);white-space:nowrap;text-align:left}
+th{background:var(--hd);font-weight:600;position:sticky;top:0}
+td input,td select{width:100%;min-width:70px;border-color:transparent;background:transparent}
+tr.del td{text-decoration:line-through;color:var(--bad)}tr.sel td,tr.cur td{background:var(--hi)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.k{display:grid;grid-template-columns:110px 1fr;gap:2px 8px;padding:8px 10px;background:var(--cd);border:1px solid var(--bd);border-radius:6px}
+.k i{font-style:normal;color:var(--mu)}h3{margin:12px 0 2px;font-size:14px}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--bad);font-weight:700}.m{color:var(--mu);font-size:12px}
+#t{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:6px;display:none;max-width:90%}
+</style></head><body>
+<header><b>🏭 MES 생산관리</b><label class="m">작업자 <input id="u" style="width:90px"></label><span>데이터는 이 브라우저에 저장됩니다</span></header>
+<nav id="nav"></nav><main id="main"></main><div id="t"></div>
+<script>
+const SEED={"user":"이승훈","proc":[{"code":10,"name":"투입","inp":"시작/완료","type":"작업공정","eq":"N","dt":"2022-12-30 00:00:00","by":"이승훈"},{"code":20,"name":"기판외관검사","inp":"완료","type":"검사공정","eq":"Y","dt":"2023-01-29 00:00:00","by":"오희동"},{"code":21,"name":"기판특성검사","inp":"시작/완료","type":"검사공정","eq":"Y","dt":"2023-02-16 00:00:00","by":"김정연"},{"code":30,"name":"렌즈조립1","inp":"시작/완료","type":"작업공정","eq":"Y","dt":"2022-12-31 00:00:00","by":"이승훈"},{"code":31,"name":"렌즈조립2","inp":"완료","type":"작업공정","eq":"Y","dt":"2023-02-16 00:00:00","by":"김정연"},{"code":32,"name":"렌즈조립3","inp":"완료","type":"작업공정","eq":"Y","dt":"2023-02-16 00:00:00","by":"김정연"},{"code":33,"name":"렌즈조립4","inp":"완료","type":"작업공정","eq":"Y","dt":"2023-02-16 00:00:00","by":"김정연"},{"code":40,"name":"렌즈외관검사","inp":"완료","type":"검사공정","eq":"Y","dt":"2022-12-31 00:00:00","by":"이승훈"},{"code":41,"name":"렌즈특성검사","inp":"시작/완료","type":"검사공정","eq":"Y","dt":"2023-02-16 00:00:00","by":"김정연"},{"code":50,"name":"배터리조립","inp":"시작/완료","type":"작업공정","eq":"Y","dt":"2022-12-31 00:00:00","by":"이승훈"},{"code":60,"name":"배터리외관검사","inp":"완료","type":"검사공정","eq":"Y","dt":"2022-12-31 00:00:00","by":"이승훈"},{"code":61,"name":"배터리특성검사","inp":"시작/완료","type":"검사공정","eq":"Y","dt":"2023-02-16 00:00:00","by":"김정연"},{"code":70,"name":"외관조립1","inp":"시작/완료","type":"작업공정","eq":"Y","dt":"2022-12-31 00:00:00","by":"이승훈"},{"code":71,"name":"외관조립2","inp":"시작/완료","type":"작업공정","eq":"Y","dt":"2023-02-16 00:00:00","by":"김정연"},{"code":72,"name":"외관조립3","inp":"시작/완료","type":"작업공정","eq":"Y","dt":"2023-02-16 00:00:00","by":"김정연"},{"code":80,"name":"외관검사","inp":"완료","type":"검사공정","eq":"Y","dt":"2023-02-14 00:00:00","by":"이승훈"},{"code":90,"name":"포장","inp":"완료","type":"작업공정","eq":"N","dt":"2023-01-29 00:00:00","by":"홍길동"}],"model":[{"id":"AP0001","name":"A1","routing":30000,"client":"삼성","mem":"64 Gbyte","pcb":"HDI","lens":"Single 64 Mega","bat":"3500 mA","cpu":"5.8 inch","screen":"Standard","lot":1000,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"FP0001","name":"NOTE10","routing":20000,"client":"삼성","mem":"258 Gbyte","pcb":"SLP","lens":"Quad 12 Mega","bat":"3500 mA","cpu":"7.6 inch","screen":"Quad","lot":1000,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"FP0002","name":"FLIP4","routing":20001,"client":"삼성","mem":"516 Gbyte","pcb":"SLP","lens":"Tripple 108 Mega","bat":"4500 mA","cpu":"6.7 inch","screen":"Dinamic","lot":1000,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"HP0001","name":"G10","routing":10000,"client":"삼성","mem":"16 Gbyte","pcb":"HDI","lens":"Dual 12 Mega","bat":"3500 mA","cpu":"6.2 inch","screen":"Standard","lot":1000,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"HP0002","name":"G11","routing":10001,"client":"삼성","mem":"64 Gbyte","pcb":"HDI","lens":"Dual 64 Mega","bat":"3500 mA","cpu":"6.2 inch","screen":"Standard","lot":1000,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"HP0003","name":"G12","routing":10002,"client":"삼성","mem":"258 Gbyte","pcb":"HDI","lens":"Dual 80 Mega","bat":"4500 mA","cpu":"6.2 inch","screen":"Standard","lot":1000,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"HP0004","name":"G13","routing":10003,"client":"삼성","mem":"516 Gbyte","pcb":"HDI","lens":"Tripple 64 Mega","bat":"4500 mA","cpu":"6.8 inch","screen":"Standard","lot":1000,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"HP0005","name":"G14","routing":10004,"client":"삼성","mem":"64 Gbyte","pcb":"HDI","lens":"Tripple 12 Mega","bat":"4500 mA","cpu":"6.7 inch","screen":"Standard","lot":1000,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"HP0006","name":"G15","routing":10005,"client":"삼성","mem":"258 Gbyte","pcb":"HDI","lens":"Tripple 64 Mega","bat":"4500 mA","cpu":"6.9 inch","screen":"Standard","lot":1000,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"HP22120001","name":"Note 10","routing":100,"client":"삼성","mem":"16 Gbyte","pcb":"HDI","lens":"Dual 12 Mega","bat":"3500 mA","cpu":"Standard 1.0 Giga","screen":"6.2 inch","lot":100,"dt":"2022-12-31 00:00:00","by":"이승훈"},{"id":"HP23020002","name":"Note12","routing":100,"client":"삼성","mem":"32 Gbyte","pcb":"BGA","lens":"Dual 24 Mega","bat":"4000 mA","cpu":"Standard 15 Giga","screen":"6.2 inch","lot":100,"dt":"2023-02-13 13:59:42","by":"이승훈"},{"id":"HP23020004","name":"Note 13","routing":101,"client":"대우","mem":"32 Gbyte","pcb":"BGA","lens":"Dual 24 Mega","bat":"4000 mA","cpu":"Standard 15 Giga","screen":"6.2 inch","lot":100,"dt":"2023-02-13 00:00:00","by":"이승훈"}],"spec":[{"model":"HP22120001","proc":20,"spec":100,"name":"메모리 용량","type":"숫자","combo":"없음","val":"16","min":14,"max":18,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","proc":20,"spec":101,"name":"PCB 종류","type":"선택","combo":"HDI,SLP","val":"HDI","min":0,"max":0,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","proc":40,"spec":102,"name":"렌즈 타입","type":"선택","combo":"ONE,DUAL,TRIPLE,QUAD","val":"DUAL","min":0,"max":0,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","proc":40,"spec":103,"name":"렌즈 해상도","type":"숫자","combo":"없음","val":"12","min":11,"max":13,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","proc":60,"spec":104,"name":"배터리 용량","type":"숫자","combo":"없음","val":"3500","min":3400,"max":4000,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","proc":80,"spec":105,"name":"Display종류","type":"선택","combo":"STANDARD,QUAD,DINAMIC","val":"STANDARD","min":0,"max":0,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","proc":80,"spec":106,"name":"Display Size","type":"숫자","combo":"없음","val":"6.2","min":6.2,"max":6.2,"dt":"2023-01-01 00:00:00","by":"이승훈"}],"bom":[{"model":"HP22120001","seq":1,"level":1,"parent":"HP22120001","mat":"HP22120001","name":"삼성 Note 10","type":"FERT","proc":0,"qty":1,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","seq":2,"level":2,"parent":"HP22120001","mat":"ASSY0001","name":"삼성 Note 10 반제품","type":"HALB","proc":70,"qty":1,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","seq":3,"level":2,"parent":"HP22120001","mat":"ASSY0002","name":"삼성 Note 10 반제품2","type":"HALB","proc":70,"qty":1,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","seq":4,"level":3,"parent":"ASSY0001","mat":"PCB00001","name":"삼성 Note 10 PCB","type":"ROH","proc":10,"qty":1,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","seq":5,"level":3,"parent":"ASSY0001","mat":"LENS0002","name":"삼성 Note 10 후면 렌즈","type":"ROH","proc":30,"qty":2,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","seq":6,"level":3,"parent":"ASSY0001","mat":"LENS0001","name":"삼성 Note 10 전면 렌즈","type":"ROH","proc":30,"qty":1,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","seq":7,"level":3,"parent":"ASSY0001","mat":"BAT0001","name":"삼성 Note 10 배터리","type":"ROH","proc":50,"qty":1,"dt":"2023-01-01 00:00:00","by":"이승훈"},{"model":"HP22120001","seq":8,"level":3,"parent":"ASSY0002","mat":"CASE0001","name":"삼성 Note 10 캐이스","type":"ROH","proc":70,"qty":1,"dt":"2023-01-01 00:00:00","by":"이승훈"}],"inv":[{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"ANTE0001","matn":"ANTENNA","st":"정상","qty":6000,"dt":"2023-02-20 00:00:00","by":"김정연"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"BAT0001","matn":"BATTERY3500","st":"정상","qty":2000,"dt":"2023-02-20 00:00:00","by":"정민경"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"BAT0002","matn":"BATTERY4500","st":"정상","qty":1000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"CABLE0001","matn":"CABLE","st":"정상","qty":2000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"CHAM0001","matn":"CHAMBER","st":"정상","qty":2000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"COVER0001","matn":"COVER","st":"정상","qty":2000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"DIS0001","matn":"DISPLAY5.8","st":"정상","qty":1000,"dt":"2023-02-20 00:00:00","by":"박민영"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"DIS0004","matn":"DISPLAY6.8","st":"정상","qty":1000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"DIS0006","matn":"DISPLAY7.6","st":"정상","qty":1000,"dt":"2023-02-20 00:00:00","by":"정민경"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"FRAME0001","matn":"FRAME","st":"정상","qty":2000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"LENS0001","matn":"LENS12","st":"정상","qty":1000,"dt":"2023-02-20 00:00:00","by":"정민경"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"LENS0002","matn":"LENS64","st":"정상","qty":3000,"dt":"2023-02-20 00:00:00","by":"김정연"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"LENS0004","matn":"LENS108","st":"정상","qty":0,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"MEM0002","matn":"MEMORY64","st":"정상","qty":1000,"dt":"2023-02-20 00:00:00","by":"박민영"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"MEM0003","matn":"MEMORY256","st":"정상","qty":1000,"dt":"2023-02-20 00:00:00","by":"정민경"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"MOTOR0001","matn":"MOTOR","st":"정상","qty":2000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"PA0001","matn":"STANDARD PANEL","st":"정상","qty":3000,"dt":"2023-02-20 00:00:00","by":"박민영"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"PA0002","matn":"QUAD PANEL","st":"정상","qty":1000,"dt":"2023-02-20 00:00:00","by":"정민경"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"PCB0001","matn":"HDL100","st":"정상","qty":2000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"PCB0002","matn":"SLP200","st":"정상","qty":1000,"dt":"2023-02-20 00:00:00","by":"정민경"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"SEN0001","matn":"SENSOR ","st":"정상","qty":3000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"SPK0001","matn":"SPEAKER","st":"정상","qty":3000,"dt":"2023-02-20 00:00:00","by":"강서원"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"XBAT0001","matn":"삼성 Note 10 배터리","st":"정상","qty":1000,"dt":"2023-02-21 23:38:37","by":"이승훈"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"XCASE0001","matn":"삼성 Note 10 캐이스","st":"정상","qty":1000,"dt":"2023-02-21 23:38:42","by":"이승훈"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"XLENS0001","matn":"삼성 Note 10 전면 렌즈","st":"정상","qty":1000,"dt":"2023-02-21 23:38:46","by":"이승훈"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"XLENS0002","matn":"삼성 Note 10 후면 렌즈","st":"정상","qty":2000,"dt":"2023-02-21 23:38:53","by":"이승훈"},{"wh":"W00","whn":"통합창고","wht":"원자재창고","fac":0,"line":0,"mat":"XPCB00001","matn":"삼성 Note 10 PCB","st":"정상","qty":1000,"dt":"2023-02-21 23:38:57","by":"이승훈"}],"mach":[{"id":"M11120","name":"PCB 검사기 #1","proc":20,"status":"WAIT"},{"id":"M11121","name":"기판특성검사 #1","proc":21,"status":"WAIT"},{"id":"LA1001","name":"1차 렌즈조립기 1호","proc":30,"status":"WAIT"},{"id":"M11131","name":"렌즈조립2 #1","proc":31,"status":"WAIT"},{"id":"M11132","name":"렌즈조립3 #1","proc":32,"status":"WAIT"},{"id":"M11133","name":"렌즈조립4 #1","proc":33,"status":"WAIT"},{"id":"M11140","name":"렌즈외관검사 #1","proc":40,"status":"WAIT"},{"id":"M11141","name":"렌즈특성검사 #1","proc":41,"status":"WAIT"},{"id":"M11150","name":"배터리조립 #1","proc":50,"status":"WAIT"},{"id":"M11160","name":"배터리 검사기 #1","proc":60,"status":"WAIT"},{"id":"M11161","name":"배터리특성검사 #1","proc":61,"status":"WAIT"},{"id":"M11170","name":"외관조립1 #1","proc":70,"status":"WAIT"},{"id":"M11171","name":"외관조립2 #1","proc":71,"status":"WAIT"},{"id":"M11172","name":"외관조립3 #1","proc":72,"status":"WAIT"},{"id":"M11180","name":"외관검사 #1","proc":80,"status":"WAIT"}],"defect":[{"code":"D008","proc":40,"name":"렌즈 이물질 존재"},{"code":"D009","proc":40,"name":"렌즈 두께 이상"},{"code":"D010","proc":40,"name":"렌즈 개수 이상"},{"code":"D011","proc":40,"name":"렌즈 직경 이상"},{"code":"D012","proc":40,"name":"렌즈 화질 이상"},{"code":"D013","proc":40,"name":"렌즈 스크레치 존재"}],"alarm":[{"code":"A011","name":"배터리 절연 성능 검사"}],"stopcodes":["설비고장","PM점검","자재대기","기타"],"wh":[{"wh":"W00","name":"통합창고","type":"원자재창고","fac":0,"line":0},{"wh":"W11","name":"1공장 11Line 창고","type":"현장창고","fac":1,"line":11}],"plan":[{"id":1,"date":"2023-02-21","model":"HP22120001","status":"계획수립","qty":1000,"act":0,"dt":"2023-02-21 00:00:00","by":"이승훈"}],"lots":[],"lstops":[],"mstops":[]};
+const ROUTE=[10,20,30,40,50,60,70,80,90],K='mes_v1',$=s=>document.querySelector(s);
+let db;try{db=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!db)db=JSON.parse(JSON.stringify(SEED));
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+const fmt=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,19).replace('T',' ');
+const now=()=>fmt(new Date()),addMin=(d,m)=>fmt(new Date(+d+m*6e4));
+const msg=s=>{const t=$('#t');t.textContent=s;t.style.display='block';clearTimeout(msg.i);msg.i=setTimeout(()=>t.style.display='none',2600)};
+function h(t,a={},...c){const e=document.createElement(t);let v;for(const k in a){if(k=='value')v=a[k];else if(k[0]=='o'&&k[1]=='n')e[k]=a[k];else e.setAttribute(k,a[k])}
+ c.flat(9).forEach(x=>e.append(x==null?'':x));if(v!==undefined)e.value=v;return e}
+const dd=(o,v,f)=>h('select',{value:v,onchange:e=>f(e.target.value)},o.map(x=>h('option',{value:x},x)));
+const inp=(v,f,a={})=>h('input',{value:v,onchange:e=>f(e.target.value),...a});
+const btn=(t,f,c)=>h('button',{onclick:f,class:c||''},t);
+const pn=c=>(db.proc.find(p=>p.code==c)||{}).name||c;
+const stamp=r=>{r.dt=now();r.by=db.user};
+function tb(heads,rows,o={}){return h('div',{class:'sc'},h('table',{},h('tr',{},heads.map(x=>h('th',{},x))),
+ rows.map((r,i)=>h('tr',{class:o.cls?o.cls(i):'',onclick:()=>o.on&&o.on(i)},r.map(c=>h('td',{},c))))))}
+
+function grid(b,o){const w=db[o.arr].map(r=>({...r}));let sl=null;const box=h('div',{class:'sc'});
+ const keys=o.keys||o.cols.filter(c=>c.key).map(c=>c.k);
+ const chg=(r,c,v)=>{r[c.k]=c.n?(v===''?'':+v):v;r._c=1;o.auto&&o.auto(r,c.k);draw()};
+ const draw=()=>{box.replaceChildren(h('table',{},h('tr',{},h('th'),o.cols.map(c=>h('th',{},c.t))),
+  w.filter(r=>!o.flt||o.flt(r)).map(r=>h('tr',{class:(r._d?'del ':'')+(r===sl?'sel':''),onclick:()=>{sl=r;o.onsel&&o.onsel(r)}},
+   h('td',{},h('button',{class:'x',onclick:e=>{e.stopPropagation();r._d=!r._d;draw()}},r._d?'↺':'✕')),
+   o.cols.map(c=>{const opt=typeof c.o=='function'?c.o(r):c.o;
+    return h('td',{},c.ro||(c.key&&!r._n)?String(r[c.k]??''):opt?dd(opt,r[c.k]??'',v=>chg(r,c,v)):h('input',{value:r[c.k]??'',type:c.n?'number':'text',step:'any',onchange:e=>chg(r,c,e.target.value)}))})))))};
+ const sv=()=>{const keep=w.filter(r=>!r._d);
+  for(const r of keep)if(r._n||r._c){o.auto&&o.auto(r,'*');o.fin&&o.fin(r,w);
+   for(const c of o.cols)if(!c.opt&&(r[c.k]===''||r[c.k]==null))return msg('필수 항목 누락: '+c.t)}
+  const s=new Set();for(const r of keep){const k=keys.map(x=>r[x]).join('|');if(s.has(k))return msg('중복 키: '+k);s.add(k)}
+  db[o.arr]=keep.map(({_d,_n,_c,...r})=>r);save();msg('저장되었습니다');o.after&&o.after();rf()};
+ const rf=()=>{w.length=0;db[o.arr].forEach(r=>w.push({...r}));draw()};
+ b.append(h('div',{class:'bar'},btn('+ 추가',()=>{w.push({...o.def(),_n:1,_c:1});draw()},'s'),btn('조회',rf,'s'),btn('저장',sv),h('span',{class:'m'},'✕=삭제표시(저장 시 반영)')),box);draw();return{draw,rf}}
+
+const A=(r)=>stamp(r),mods=()=>db.model.map(m=>m.id),lotOf=id=>db.lots.find(l=>l.id==id);
+const cur=l=>l.steps[l.cur-1];
+function insState(l){const s=cur(l);if(!s)return'-';const p=db.proc.find(x=>x.code==s.proc);
+ return p&&p.type=='검사공정'&&db.spec.some(x=>x.model==l.model&&x.proc==s.proc)?(l.insp[s.seq]||'ER'):'-'}
+const renum=l=>l.steps.forEach((s,i)=>s.seq=i+1);
+function lotBar(b,go){b.append(h('div',{class:'bar'},h('label',{},'Lot번호'),inp(st.lot,v=>st.lot=v.trim()),btn('조회',go)))}
+let st={tab:0,lot:'',plan:1,fac:1,line:11,n:1,model:'HP22120001',wh:'전체',mat:'',qty:100,mach:'',sd:'2023-01-01',ed:'2099-12-31',pm:'전체'};
+const info=l=>{const s=cur(l)||{},p=db.proc.find(x=>x.code==s.proc)||{};
+ return h('div',{class:'k'},[['Lot번호',l.id],['기종',l.model],['공장/Line',l.fac+'공장 '+l.line+' Line'],['계획번호',l.plan],['현공정',s.proc??'-'],['공정명',s.proc?pn(s.proc):'(완료)'],
+  ['반복횟수',s.rep??'-'],['공정종류',p.type??'-'],['합불판정',insState(l)],['작업',s.work??'-'],['순서',l.cur],['ROUTING',l.routing+l.cur],['Lot상태',l.status],
+  ['투입일시',l.start],['계획일시',l.planT],['완료일시',l.end||'-'],['투입수량',l.qty],['불량수량',l.def],['입고수량',l.now]].flatMap(([a,b])=>[h('i',{},a),h('b',{},b)]))};
+const need=()=>{const l=lotOf(st.lot);if(!l)msg('Lot를 조회하세요');return l};
+const go=(i,lot)=>{if(lot)st.lot=lot;show(i)};
+
+const R=[];
+R[0]=b=>{let f='전체';b.append(h('div',{class:'bar'},h('label',{},'공정종류'),dd(['전체','작업공정','검사공정'],f,v=>{f=v;g.draw()})));
+ const g=grid(b,{arr:'proc',cols:[{k:'code',t:'공정코드',n:1,key:1},{k:'name',t:'공정명'},{k:'inp',t:'입력형태',o:['완료','시작/완료']},{k:'type',t:'공정종류',o:['작업공정','검사공정']},{k:'eq',t:'설비유무',o:['Y','N']},{k:'dt',t:'등록일시',ro:1,opt:1},{k:'by',t:'등록자',ro:1,opt:1}],
+  def:()=>({code:'',name:'',inp:'완료',type:'작업공정',eq:'Y'}),flt:r=>f=='전체'||r.type==f,auto:A})};
+R[1]=b=>grid(b,{arr:'model',cols:[{k:'id',t:'기종',key:1},{k:'name',t:'제품명'},{k:'routing',t:'Routing',n:1},{k:'client',t:'거래선'},{k:'mem',t:'Memory'},{k:'pcb',t:'PCB'},{k:'lens',t:'Lens'},{k:'bat',t:'Battery'},{k:'cpu',t:'CPU'},{k:'screen',t:'Screen'},{k:'lot',t:'LOT크기',n:1},{k:'dt',t:'수정일시',ro:1,opt:1},{k:'by',t:'수정자',ro:1,opt:1}],
+  def:()=>({id:'',name:'',routing:100,client:'',mem:'',pcb:'',lens:'',bat:'',cpu:'',screen:'',lot:100}),auto:A});
+R[2]=b=>{const inf=()=>g.draw();b.append(h('div',{class:'bar'},h('label',{},'조회기간'),inp(st.sd,v=>{st.sd=v||'1900-01-01';inf()},{type:'date',value:st.sd}),'-',inp(st.ed,v=>{st.ed=v||'2099-12-31';inf()},{type:'date',value:st.ed}),h('label',{},'기종'),dd(['전체',...mods()],st.pm,v=>{st.pm=v;inf()}),
+ h('span',{class:'m'},'※ 신규등록은 계획ID를 "0"으로 지정')));let sl=null;
+ const g=grid(b,{arr:'plan',cols:[{k:'id',t:'계획ID',n:1,key:1},{k:'date',t:'투입예정일'},{k:'model',t:'기종',o:mods()},{k:'status',t:'상태',o:['계획수립','진행','완료']},{k:'qty',t:'계획수량',n:1},{k:'act',t:'실투입수량',ro:1,opt:1},{k:'dt',t:'저장일시',ro:1,opt:1},{k:'by',t:'작업자',ro:1,opt:1}],
+  def:()=>({id:0,date:now().slice(0,10),model:st.pm=='전체'?mods()[0]:st.pm,status:'계획수립',qty:1000,act:0}),auto:A,onsel:r=>sl=r,
+  fin:(r,w)=>{if(!r.id)r.id=Math.max(0,...db.plan.map(p=>p.id),...w.map(p=>p.id||0))+1},
+  flt:r=>(r.date>=st.sd&&r.date<=st.ed+' 99')&&(st.pm=='전체'||r.model==st.pm)});
+ b.append(h('div',{class:'bar'},btn('투입연결 → LOT생성',()=>sl&&sl.id>0?(st.plan=sl.id,go(3)):msg('저장된 계획 행을 먼저 클릭하세요'))))};
+function mkLot(p,fac,line){const m=db.model.find(x=>x.id==p.model),t0=new Date(),pre='L'+now().slice(2,4)+now().slice(5,7);
+ const n=Math.max(0,...db.lots.filter(l=>l.id.startsWith(pre)).map(l=>+l.id.slice(5)))+1,steps=[];let s=0;
+ ROUTE.forEach(c=>{const p=db.proc.find(x=>x.code==c);if(p)(p.inp=='시작/완료'&&c!=10?['시작','완료']:['완료']).forEach(w=>steps.push({seq:++s,proc:c,rep:1,work:w,mach:'',plan:addMin(t0,5*s),done:'',def:0,defs:[],by:''}))});
+ return{id:pre+String(n).padStart(4,'0'),plan:p.id,fac,line,model:p.model,status:'생성',cur:1,routing:m.routing,start:now(),planT:steps.at(-1).plan,end:'',qty:m.lot,def:0,now:m.lot,dt:now(),by:db.user,steps,insp:{},spec:{}}}
+R[3]=b=>{let sl=null;const L=()=>db.lots.filter(l=>l.plan==st.plan);
+ b.append(h('div',{class:'bar'},h('label',{},'투입계획ID'),dd(db.plan.map(p=>p.id),st.plan,v=>{st.plan=+v;show(3)}),h('label',{},'공장'),inp(st.fac,v=>st.fac=+v,{type:'number'}),h('label',{},'Line'),inp(st.line,v=>st.line=+v,{type:'number'}),h('label',{},'Lot수'),inp(st.n,v=>st.n=+v,{type:'number'}),
+  btn('LOT생성',()=>{const p=db.plan.find(x=>x.id==st.plan);if(!p)return msg('투입계획이 없습니다');if(st.n<1)return msg('Lot수를 입력하세요');
+   for(let i=0;i<st.n;i++){const l=mkLot(p,st.fac,st.line);db.lots.push(l);p.act+=l.qty}p.status='진행';save();show(3);msg('Lot가 생성되었습니다')}),
+  btn('취소/복원',()=>{if(!sl)return msg('Lot 행을 클릭하세요');if(sl.status=='취소'){sl.status=sl.prev||'생성'}else if(['생성','진행'].includes(sl.status)){sl.prev=sl.status;sl.status='취소'}else return msg('현재 상태에서는 취소할 수 없습니다');stamp(sl);save();show(3)},'s'),
+  btn('Lot실적 →',()=>sl?go(4,sl.id):msg('Lot 행을 클릭하세요'),'s')));
+ const ls=L();b.append(tb(['Lot번호','현재순서','공장','Line','기종','계획번호','라우팅','Lot상태','StartTime','PlanTime','EndTime','투입수량','불량수량','현재수량','수정자'],
+  ls.map(l=>[l.id,l.cur,l.fac,l.line,l.model,l.plan,l.routing,l.status,l.start,l.planT,l.end,l.qty,l.def,l.now,l.by]),{cls:i=>ls[i].status=='취소'?'del':'',on:i=>sl=ls[i]}))};
+function finish(l,mach,defs){const s=cur(l),p=db.proc.find(x=>x.code==s.proc),ins=insState(l);
+ if(!['진행','생성'].includes(l.status))return'LOT가 정상 진행상태가 아니면 실적처리할수 없습니다.';
+ if(p.eq=='Y'){if(!mach)return'설비를 선택하세요.';if((db.mach.find(x=>x.id==mach)||{}).status=='STOP')return'중지된 설비입니다. 설비중지를 해제하세요.'}
+ const q=defs.reduce((a,d)=>a+d.qty,0);if(q>l.now)return'불량수량이 현재수량보다 큽니다.';
+ const prev=l.steps.filter(x=>x.done).map(x=>x.done).pop()||l.start;
+ Object.assign(s,{done:now(),mach,def:q,defs,by:db.user,sec:Math.round((new Date()-new Date(prev.replace(' ','T')))/1e3),inq:l.now});
+ l.now-=q;l.def+=q;l.status='진행';
+ if(ins=='NG'){let i=l.steps.indexOf(s),j=i;while(j>=0&&db.proc.find(x=>x.code==l.steps[j].proc).type!='작업공정')j--;
+  if(j>=0){const wc=l.steps[j].proc,mr=Math.max(...l.steps.filter(x=>x.proc==wc).map(x=>x.rep))+1,cp=[...l.steps.filter(x=>x.proc==wc&&x.rep==mr-1),...l.steps.filter(x=>x.proc==s.proc&&x.seq==s.seq)]
+   .map(x=>({seq:0,proc:x.proc,rep:mr,work:x.work,mach:'',plan:addMin(new Date(),5),done:'',def:0,defs:[],by:'',rw:1}));
+   l.steps.splice(i+1,0,...cp);renum(l)}}
+ l.cur=l.steps.indexOf(s)+2;if(l.cur>l.steps.length){l.status='완료';l.end=now()}stamp(l);save()}
+R[4]=b=>{let df={};lotBar(b,()=>show(4));const l=lotOf(st.lot);if(!l)return b.append(h('p',{class:'m'},'Lot번호를 입력하고 조회하세요. (LOT생성 화면에서 Lot를 만들 수 있습니다)'));
+ const s=cur(l),p=s&&db.proc.find(x=>x.code==s.proc),ms=s?db.mach.filter(x=>x.proc==s.proc):[];if(!st.mach||!ms.some(x=>x.id==st.mach))st.mach=ms[0]?ms[0].id:'';
+ const dl=s?db.defect.filter(x=>x.proc==s.proc):[];
+ b.append(h('div',{class:'g'},info(l),h('div',{},h('div',{class:'bar'},h('label',{},'작업설비'),p&&p.eq=='Y'?dd(ms.map(x=>x.id),st.mach,v=>st.mach=v):'(설비 불필요)',
+  btn('공정완료',()=>{if(!s)return msg('모든 공정이 완료되었습니다');const ins=insState(l);if(ins=='ER'){msg('검사실적을 먼저 입력하세요');return go(5)}
+   if(ins=='NG'&&!confirm('검사 실적이 불합격입니다. 재작업 프로세스로 진행하시겠습니까?'))return;
+   const e=finish(l,p.eq=='Y'?st.mach:'',Object.entries(df).filter(([k,v])=>v>0).map(([k,v])=>({code:k,name:dl.find(x=>x.code==k).name,qty:v})));e?msg(e):show(4)}),
+  btn('실적취소',()=>{const i=l.steps.map(x=>x.done?1:0).lastIndexOf(1);if(i<0)return msg('취소할 실적이 없습니다');const t=l.steps[i];
+   l.now+=t.def;l.def-=t.def;t.done='';t.def=0;t.defs=[];l.steps=l.steps.filter((x,k)=>!(k>i&&x.rw&&!x.done));renum(l);l.cur=i+1;l.end='';l.status=l.steps.some(x=>x.done)?'진행':'생성';stamp(l);save();show(4)},'s'),
+  btn('검사실적 →',()=>go(5),'s'),btn('중지/해제 →',()=>go(6),'s')),
+  h('h3',{},'불량정보 (현재 공정)'),dl.length?tb(['불량','불량명','불량수량'],dl.map(d=>[d.code,d.name,inp(0,v=>df[d.code]=+v||0,{type:'number',min:0})])):h('p',{class:'m'},'이 공정에 등록된 불량코드가 없습니다 (기준정보에서 추가)'))));
+ b.append(h('h3',{},'공정진행정보'),tb(['순서','공정','공정명','반복','작업','설비','계획일시','완료일시','투입수량','불량수량'],l.steps.map(x=>[x.seq,x.proc,pn(x.proc),x.rep,x.work,x.mach,x.plan,x.done,x.inq??'',x.done?x.def:'']),{cls:i=>i==l.cur-1?'cur':''}))};
+R[5]=b=>{lotBar(b,()=>show(5));const l=lotOf(st.lot);if(!l)return;const s=cur(l);if(!s)return b.append(info(l),h('p',{},'완료된 Lot입니다.'));
+ const sp=db.spec.filter(x=>x.model==l.model&&x.proc==s.proc),ms=(l.spec[s.seq]||{});const ju=(x,v)=>v===''||v==null?'':x.type=='선택'?(v==x.val?'OK':'NG'):(v<x.min||v>x.max?'NG':'OK');
+ b.append(h('div',{class:'g'},info(l)),h('h3',{},'검사 SPEC — '+pn(s.proc)),sp.length?tb(['사양','사양명','TYPE','사양값','최소','최대','측정값','판정'],sp.map(x=>{const j=h('b',{});const f=v=>{const val=x.type=='선택'?v:(v===''?'':+v);ms[x.spec]=val;const r=ju(x,val);j.textContent=r;j.className=r=='OK'?'ok':'ng'};
+   const c=x.type=='선택'?dd(['',...String(x.combo).split(',')],ms[x.spec]??'',f):inp(ms[x.spec]??'',f,{type:'number',step:'any'});setTimeout(()=>f(ms[x.spec]??''),0);
+   return[x.spec,x.name,x.type,x.val,x.type=='선택'?'':x.min,x.type=='선택'?'':x.max,c,j]})):h('p',{class:'m'},'이 공정에는 검사 SPEC이 없습니다.'),
+  h('div',{class:'bar'},btn('저장',()=>{if(l.status!='진행')return msg('LOT가 진행중이 아니면 검사실적 처리를 할수 없습니다');
+   if(sp.some(x=>ms[x.spec]===''||ms[x.spec]==null))return msg('모든 측정값을 입력하세요');l.spec[s.seq]=ms;l.insp[s.seq]=sp.every(x=>ju(x,ms[x.spec])=='OK')?'OK':'NG';stamp(l);save();msg('검사 결과: '+l.insp[s.seq]);go(4)}),btn('← 생산실적',()=>go(4),'s')))};
+R[6]=b=>{lotBar(b,()=>show(6));const l=lotOf(st.lot);if(!l)return;let al=db.alarm[0]?db.alarm[0].code:'';
+ b.append(h('div',{class:'g'},info(l)),h('div',{class:'bar'},h('label',{},'Alarm'),dd(db.alarm.map(a=>a.code+' '+a.name),al,v=>al=v.split(' ')[0]),
+  btn('LOT 중지',()=>{if(l.status!='진행')return msg('LOT가 진행중이 아니면 중지 처리를 할수 없습니다');const r=prompt('중지사유를 입력하세요 (5글자 이상)');if(!r||r.length<5)return msg('중지사유는 5글자 이상 입력해야 합니다');
+   db.lstops.push({no:Math.max(1000,...db.lstops.map(x=>x.no))+1,lot:l.id,seq:l.cur,alarm:al,an:(db.alarm.find(a=>a.code==al)||{}).name,state:'중지',t:now(),reason:r,by:db.user});l.status='중지';save();show(6)}),
+  btn('중지 해제',()=>{if(l.status!='중지')return msg('LOT가 중지중이 아니면 해제 처리를 할수 없습니다');const r=prompt('해제사유를 입력하세요 (5글자 이상)');if(!r||r.length<5)return msg('해제사유는 5글자 이상 입력해야 합니다');
+   const t=db.lstops.filter(x=>x.lot==l.id&&x.state=='중지').pop();Object.assign(t,{state:'해제',rt:now(),rr:r,rby:db.user});l.status='진행';save();show(6)},'s'),btn('← 생산실적',()=>go(4),'s')),
+  h('h3',{},'중지이력'),tb(['중지번호','Seq','알람','알람명','상태','중지시간','중지사유','중지자','해제시간','해제사유','해제자'],db.lstops.filter(x=>x.lot==l.id).map(x=>[x.no,x.seq,x.alarm,x.an,x.state,x.t,x.reason,x.by,x.rt||'',x.rr||'',x.rby||''])))};
+R[7]=b=>{const whs=db.wh.map(w=>w.wh);const rf=()=>show(7);if(!st.mat)st.mat=db.inv[0]?db.inv[0].mat:'';
+ const mats=[...new Set(db.inv.map(x=>x.mat))];
+ b.append(h('div',{class:'bar'},h('label',{},'창고'),dd(['전체',...whs],st.wh,v=>{st.wh=v;rf()}),h('label',{},'자재'),dd(mats,st.mat,v=>st.mat=v),h('label',{},'수량'),inp(st.qty,v=>st.qty=+v,{type:'number'}),
+  btn('입고',()=>{const w=db.wh.find(x=>x.wh==st.wh);if(!w||w.type!='원자재창고')return msg('자재입고는 원자재 창고에만 실행할수 있습니다');if(st.qty<1)return msg('수량을 입력하세요');add(w,st.mat,st.qty);save();rf()}),
+  btn('이동 (통합창고 → 선택창고)',()=>{const w=db.wh.find(x=>x.wh==st.wh);if(!w||w.type=='원자재창고')return msg('자재이동은 현장 창고에만 실행할수 있습니다');if(st.qty<1)return msg('수량을 입력하세요');
+   const src=db.inv.find(x=>x.wh=='W00'&&x.mat==st.mat);if(!src||src.qty<st.qty)return msg('통합창고 재고가 부족합니다');src.qty-=st.qty;stamp(src);add(w,st.mat,st.qty);save();rf()},'s')));
+ const L=db.inv.filter(x=>st.wh=='전체'||x.wh==st.wh);b.append(tb(['창고','창고명','창고종류','공장','Line','자재','자재명','상태','수량','수정일시','수정자'],L.map(x=>[x.wh,x.whn,x.wht,x.fac,x.line,x.mat,x.matn,x.st,x.qty,x.dt,x.by])));
+ function add(w,m,q){let r=db.inv.find(x=>x.wh==w.wh&&x.mat==m&&x.st=='정상');if(!r){const s=db.inv.find(x=>x.mat==m);r={wh:w.wh,whn:w.name,wht:w.type,fac:w.fac,line:w.line,mat:m,matn:s.matn,st:'정상',qty:0};db.inv.push(r)}r.qty+=q;stamp(r)}};
+R[8]=b=>{const M=db.mach;if(!M.length)return b.append('설비가 없습니다 (기준정보에서 추가)');if(!st.mach)st.mach=M[0].id;const m=M.find(x=>x.id==st.mach)||M[0];let tp=db.stopcodes[0];
+ b.append(h('div',{class:'bar'},h('label',{},'설비'),dd(M.map(x=>x.id),m.id,v=>{st.mach=v;show(8)}),m.name,h('b',{class:m.status=='STOP'?'ng':'ok'},m.status),h('label',{},'중지종류'),dd(db.stopcodes,tp,v=>tp=v),
+  btn('설비 중지',()=>{if(m.status=='STOP')return msg('설비가 이미 중지상태입니다');const r=prompt('중지사유를 입력하세요 (5글자 이상)');if(!r||r.length<5)return msg('중지사유는 5글자 이상 입력해야 합니다');
+   db.mstops.push({no:Math.max(0,...db.mstops.map(x=>x.no))+1,mach:m.id,type:tp,state:'STOP',t:now(),reason:r,by:db.user,prev:m.status});m.status='STOP';save();show(8)}),
+  btn('중지 해제',()=>{if(m.status!='STOP')return msg('설비가 중지중이 아닙니다');const r=prompt('해제사유를 입력하세요 (5글자 이상)');if(!r||r.length<5)return msg('해제사유는 5글자 이상 입력해야 합니다');
+   const t=db.mstops.filter(x=>x.mach==m.id&&x.state=='STOP').pop();Object.assign(t,{state:'RELEASE',rt:now(),rr:r,rby:db.user});m.status=t.prev||'WAIT';save();show(8)},'s')),
+  h('h3',{},'중지이력'),tb(['중지번호','설비','중지종류','상태','중지시간','중지사유','중지자','이전상태','해제시간','해제사유','해제자'],db.mstops.filter(x=>x.mach==m.id).map(x=>[x.no,x.mach,x.type,x.state,x.t,x.reason,x.by,x.prev,x.rt||'',x.rr||'',x.rby||''])))};
+R[9]=b=>{const rf=()=>show(9);b.append(h('div',{class:'bar'},h('label',{},'조회기간'),inp(st.sd,v=>{st.sd=v||'1900-01-01';rf()},{type:'date',value:st.sd}),'-',inp(st.ed,v=>{st.ed=v||'2099-12-31';rf()},{type:'date',value:st.ed})));
+ const a={};db.lots.forEach(l=>l.steps.forEach(s=>{if(!s.done||s.done<st.sd||s.done>st.ed+' 99')return;const k=s.by+'|'+s.proc,r=a[k]||(a[k]={by:s.by,p:s.proc,sec:0,i:0,d:0,o:0,st:0});r.sec+=s.sec||0;r.i+=s.inq||0;r.d+=s.def;r.o+=(s.inq||0)-s.def}));
+ db.lstops.forEach(x=>{const l=lotOf(x.lot),s=l&&l.steps[x.seq-1];if(!s||x.t<st.sd||x.t>st.ed+' 99')return;const k=x.by+'|'+s.proc,r=a[k]||(a[k]={by:x.by,p:s.proc,sec:0,i:0,d:0,o:0,st:0});r.st++});
+ const rows=[],T={sec:0,i:0,d:0,o:0,st:0};[...new Set(Object.values(a).map(r=>r.by))].sort().forEach(n=>{const S={sec:0,i:0,d:0,o:0,st:0};Object.values(a).filter(r=>r.by==n).sort((x,y)=>x.p-y.p).forEach(r=>{rows.push([n,r.p,r.sec,r.i,r.d,r.o,r.st]);for(const k in S){S[k]+=r[k];T[k]+=r[k]}});rows.push([n,'인별합계',S.sec,S.i,S.d,S.o,S.st])});
+ rows.push(['전체합계','인별합계',T.sec,T.i,T.d,T.o,T.st]);b.append(tb(['작업자','공정','작업시간(초)','투입수량','불량수량','입고수량','중지횟수'],rows,{cls:i=>rows[i][1]=='인별합계'?'cur':''}))};
+R[10]=b=>{const M=mods();b.append(h('div',{class:'bar'},h('label',{},'기종'),dd(M,st.model,v=>{st.model=v;show(10)})));
+ b.append(h('h3',{},'기종사양 (사양값 지정)'));grid(b,{arr:'spec',keys:['model','proc','spec'],cols:[{k:'model',t:'기종',ro:1},{k:'proc',t:'공정',n:1,o:db.proc.filter(p=>p.type=='검사공정').map(p=>p.code)},{k:'spec',t:'사양',n:1,key:1},{k:'name',t:'사양명'},{k:'type',t:'Type',o:['숫자','선택']},{k:'combo',t:'Combo(콤마구분)'},{k:'val',t:'지정값'},{k:'min',t:'최소값',n:1},{k:'max',t:'최대값',n:1},{k:'dt',t:'수정일시',ro:1,opt:1},{k:'by',t:'수정자',ro:1,opt:1}],
+  def:()=>({model:st.model,proc:40,spec:'',name:'',type:'숫자',combo:'없음',val:'',min:0,max:0}),flt:r=>r.model==st.model,
+  auto:(r,k)=>{stamp(r);if(k=='val'||k=='*'&&r._n){const v=parseFloat(r.val);if(r.type=='숫자'&&!isNaN(v)){r.min=Math.round(v*.9);r.max=Math.round(v*1.1)}}}});
+ b.append(h('h3',{},'BOM 정보'));grid(b,{arr:'bom',cols:[{k:'model',t:'기종',ro:1},{k:'seq',t:'순서',n:1,key:1},{k:'level',t:'Level',n:1},{k:'parent',t:'부모자재'},{k:'mat',t:'사용자재'},{k:'name',t:'자재명'},{k:'type',t:'종류',o:['FERT','HALB','ROH']},{k:'proc',t:'공정',n:1},{k:'qty',t:'수량',n:1},{k:'dt',t:'수정일시',ro:1,opt:1},{k:'by',t:'수정자',ro:1,opt:1}],
+  keys:['model','seq'],def:()=>({model:st.model,seq:'',level:1,parent:st.model,mat:'',name:'',type:'ROH',proc:10,qty:1}),flt:r=>r.model==st.model,auto:A,after:()=>show(10)});
+ const bm=db.bom.filter(x=>x.model==st.model),tr=(p,lv)=>bm.filter(x=>x.parent==p&&x.mat!=p).flatMap(x=>[h('div',{style:'padding-left:'+lv*22+'px'},x.type+' > '+x.mat+' : '+x.name+' * '+x.qty+' EA'),...tr(x.mat,lv+1)]);
+ b.append(h('h3',{},'BOM 트리'),h('div',{class:'k',style:'display:block'},bm.filter(x=>x.type=='FERT').flatMap(x=>[h('div',{},x.type+' > '+x.mat+' : '+x.name+' * '+x.qty+' EA'),...tr(x.mat,1)])))};
+R[11]=b=>{b.append(h('h3',{},'불량코드'));grid(b,{arr:'defect',cols:[{k:'code',t:'불량',key:1},{k:'proc',t:'공정',n:1,o:db.proc.map(p=>p.code)},{k:'name',t:'불량명'}],def:()=>({code:'',proc:40,name:''})});
+ b.append(h('h3',{},'Alarm'));grid(b,{arr:'alarm',cols:[{k:'code',t:'알람',key:1},{k:'name',t:'알람명'}],def:()=>({code:'',name:''})});
+ b.append(h('h3',{},'설비'));grid(b,{arr:'mach',cols:[{k:'id',t:'설비',key:1},{k:'name',t:'설비명'},{k:'proc',t:'공정',n:1,o:db.proc.map(p=>p.code)},{k:'status',t:'상태',ro:1,opt:1}],def:()=>({id:'',name:'',proc:20,status:'WAIT'})});
+ const ta=h('textarea',{rows:5,style:'width:100%'});b.append(h('h3',{},'백업 / 복원 / 초기화'),h('div',{class:'bar'},btn('내보내기(JSON)',()=>ta.value=JSON.stringify(db),'s'),btn('가져오기',()=>{try{db=JSON.parse(ta.value);save();show(11);msg('복원되었습니다')}catch(e){msg('JSON 형식 오류')}},'s'),
+  btn('엑셀 초기값으로 초기화',()=>{if(confirm('모든 입력 데이터를 지우고 초기 상태로 되돌립니다.')){db=JSON.parse(JSON.stringify(SEED));db.user=$('#u').value||db.user;save();show(11)}},'s')),ta)};
+
+const T=['공정Master','기종생성','투입계획','LOT생성','생산실적','검사실적','LOT중지','자재입고','설비중지','작업자실적','기종사양/BOM','기준정보'];
+function show(i){st.tab=i;$('#nav').replaceChildren(...T.map((t,k)=>h('a',{class:k==i?'on':'',onclick:()=>show(k)},t)));const m=$('#main');m.replaceChildren();R[i](m)}
+$('#u').value=db.user;$('#u').onchange=e=>{db.user=e.target.value.trim()||db.user;save()};show(0);
+</script></body></html>

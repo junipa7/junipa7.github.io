@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>testmes</title><link rel="stylesheet" href="mes.css"></head><body>
+<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
+const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('warehousing','자재입고');
+let wh='W00',mt=M.T('Material').find(x=>x.Type=='ROH').Material,qty=100,fw='전체';const box=h('div');
+b.append(h('div',{class:'bar'},h('label',{},'창고'),dd(M.T('WhereHouse').map(w=>[w.WhereHouse,w.WhereHouse+' '+w.Name+' ('+w.Type+')']),wh,v=>wh=v),h('label',{},'자재'),dd(M.T('Material').filter(x=>x.Type=='ROH').map(x=>[x.Material,x.Material+' '+x.Name]),mt,v=>mt=v),h('label',{},'수량'),inp(qty,v=>qty=+v,{type:'number',style:'width:90px'}),
+ btn('입고 (원자재창고)',()=>run(async()=>{await P.invCreate(wh,mt,'정상',qty);draw()})),btn('이동 (통합창고 → 선택창고)',()=>run(async()=>{await P.move2(mt,qty,wh,'정상');draw()}),'s'),h('label',{},'조회창고'),dd(['전체',...M.T('WhereHouse').map(w=>w.WhereHouse)],fw,v=>{fw=v;draw()})),box);
+function draw(){const I=M.T('MaterialInventory').filter(x=>fw=='전체'||x.WhereHouse==fw),Mv=M.T('MaterialMove').slice(-8).reverse();box.replaceChildren(tb(['창고','창고명','종류','자재','자재명','상태','수량','수정일시','수정자'],I.map(x=>{const w=M.get('WhereHouse',x.WhereHouse),m=M.get('Material',x.Material);return[x.WhereHouse,w.Name,w.Type,x.Material,m.Name,x.Status,x.Qty,x.EventTime,x.EventUser]})),
+ h('h3',{},'최근 자재이동 이력'),tb(['MoveID','시간','자재','수량','창고','상태','이동창고','이동상태'],Mv.map(x=>[x.MoveID,x.MoveTime,x.Material,x.Qty,x.WhereHouse,x.Status,x.MoveHouse,x.MoveStatus])))}draw();
+});</script></body></html>
