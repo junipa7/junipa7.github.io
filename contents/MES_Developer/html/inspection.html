@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MES Developer</title><link rel="stylesheet" href="mes.css"></head><body>
+<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
+const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('inspection','검사실적입력');
+let lot=q.get('lot')||'';const box=h('div'),go=()=>{lot=li.value.trim();draw()};const li=inp(lot,go);
+b.append(h('div',{class:'bar'},h('label',{},'Lot번호'),li,btn('조회',go)),box);
+
+function draw(){box.replaceChildren();const i=P.lotInfo(lot);if(!i)return box.append(h('p',{class:'m'},'Lot번호를 입력하세요'));const l=i.lot,p=i.proc;if(!p||p.Type!='검사공정')return box.append(h('p',{},'현재 공정은 검사공정이 아닙니다: '+(p?p.Name:'종료')));
+ const sp=M.T('ManagementSpec').filter(x=>x.Management==l.Management&&x.Process==p.Process),ms={};M.T('SpecResult').filter(x=>x.Lot==lot&&x.Seq==l.Seq).forEach(x=>ms[x.Spec]=x.Result);
+ const ju=(x,s,v)=>v===''||v==null?'':s.Type=='선택'?(v==x.Value?'OK':'NG'):(+v<x.Min||+v>x.Max?'NG':'OK');
+ box.append(h('p',{},`${l.Lot} · ${p.Process} ${p.Name} · 현재 판정: `,h('b',{class:i.judge=='OK'?'ok':i.judge=='NG'?'ng':''},i.judge)),
+  sp.length?tb(['Spec','사양명','Type','지정값','최소','최대','측정값','판정'],sp.map(x=>{const s=M.get('Spec',x.Spec),j=h('b',{}),f=v=>{ms[x.Spec]=v;const r=ju(x,s,v);j.textContent=r;j.className=r=='OK'?'ok':'ng'};setTimeout(()=>f(ms[x.Spec]??''),0);
+   return[x.Spec,s.Name,s.Type,x.Value,s.Type=='선택'?'':x.Min,s.Type=='선택'?'':x.Max,s.Type=='선택'?dd(['',...s.COMBO.split(',')],ms[x.Spec]??'',f):inp(ms[x.Spec]??'',f,{type:'number',step:'any'}),j]})):h('p',{class:'m'},'이 기종/공정에 등록된 사양이 없습니다 (기종사양 화면)'),
+  h('div',{class:'bar'},btn('저장',()=>run(async()=>{if(!['진행','생성'].includes(l.LotStatus))return toast('LOT 상태가 진행/생성이 아닙니다');if(sp.some(x=>ms[x.Spec]===''||ms[x.Spec]==null))return toast('모든 측정값을 입력하세요');
+   await P.specSave(lot,sp.map(x=>({spec:x.Spec,result:ms[x.Spec],judgment:ju(x,M.get('Spec',x.Spec),ms[x.Spec])})));toast('검사실적 저장');draw()})),btn('← 생산실적',()=>location.href='result.html?lot='+lot,'s')))}
+draw();
+});</script></body></html>

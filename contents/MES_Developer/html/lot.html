@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MES Developer</title><link rel="stylesheet" href="mes.css"></head><body>
+<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
+const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('lot','LOT생성');
+let pid=+(q.get('plan')||(M.T('InputPlan')[0]||{}).PlanID||0),fac=1,line=11,n=1,sl=null;const box=h('div');
+b.append(h('div',{class:'bar'},h('label',{},'투입계획'),dd(M.T('InputPlan').map(p=>[String(p.PlanID),p.PlanID+' · '+p.Management+' · '+p.Status+' ('+p.ResultQty+'/'+p.PlanQty+')']),String(pid),v=>{pid=+v;draw()}),h('label',{},'공장'),inp(fac,v=>fac=+v,{type:'number',style:'width:70px'}),h('label',{},'Line'),inp(line,v=>line=+v,{type:'number',style:'width:70px'}),h('label',{},'Lot수'),inp(n,v=>n=+v,{type:'number',style:'width:70px'}),
+ btn('LOT생성',()=>run(async()=>{const r=await P.lotCreate(pid,fac,line,n);toast(r.length+'개 생성: '+r.join(', '));location.reload()})),
+ btn('취소/복원',()=>run(async()=>{if(!sl)return toast('Lot 행을 클릭하세요');await P.lotDelete(sl.Lot,sl.LotStatus=='취소'?'UNDELETE':'DELETE');draw()}),'s'),btn('Lot실적 →',()=>sl?location.href='result.html?lot='+sl.Lot:toast('Lot 행을 클릭하세요'),'s')),box);
+const draw=()=>{const L=M.T('Lot').filter(l=>l.PlanID==pid);box.replaceChildren(tb(['Lot','Seq','공장','Line','기종','계획','RoutingNo','상태','StartTime','PlanTime','EndTime','투입','불량','현재'],L.map(l=>[l.Lot,l.Seq,l.Factory,l.Line,l.Management,l.PlanID,l.RoutingNo,l.LotStatus,l.StartTime,l.PlanTime,l.EndTime,l.InputQty,l.DefectQty,l.CurrentQty]),{cls:i=>L[i].LotStatus=='취소'?'del':L[i]===sl?'sel':'',on:i=>{sl=L[i];draw()}}))};draw();
+});</script></body></html>
