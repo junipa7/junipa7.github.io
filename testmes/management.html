@@ -1,7 +1,0 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>testmes</title><link rel="stylesheet" href="mes.css"></head><body>
-<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
-const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('management','기종생성');
-const g=grid(b,'Management',{cols:M.COLS.Management.concat(['EventUser']),ro:['EventUser'],opts:{Routing:()=>M.T('Routing').map(r=>String(r.Routing))},def:()=>({Routing:100,LotSize:100})});
-const to=(f)=>()=>g.sel?location.href=f+'.html?m='+g.sel.Management:toast('기종 행을 먼저 클릭하세요');
-b.append(h('div',{class:'bar'},btn('기종정보 →',to('mnginfo'),'s'),btn('기종사양 →',to('mngspec'),'s'),btn('BOM →',to('bom'),'s')));
-});</script></body></html>

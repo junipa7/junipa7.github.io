@@ -1,8 +1,7 @@
 const fs = require("fs");
 
 const targets = [
-    ["contents/MES_Developer/MES_Developer_Education.html", "mes-education"],
-    ["contents/MES_Developer/MES_Website.html", "mes-standards"]
+    ["contents/MES_Developer/MES_Developer_Education.html", "mes-education"]
 ];
 
 function extractBody(html) {

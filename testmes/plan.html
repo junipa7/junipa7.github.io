@@ -1,9 +1,0 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>testmes</title><link rel="stylesheet" href="mes.css"></head><body>
-<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
-const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('plan','투입계획');
-const st={sd:'2000-01-01',ed:'2099-12-31',m:'전체'};
-b.append(h('div',{class:'bar'},h('label',{},'투입예정일'),inp(st.sd,v=>{st.sd=v||'2000-01-01';g.draw()},{type:'date',value:st.sd}),'-',inp(st.ed,v=>{st.ed=v||'2099-12-31';g.draw()},{type:'date',value:st.ed}),h('label',{},'기종'),dd(['전체',...M.T('Management').map(x=>x.Management)],'전체',v=>{st.m=v;g.draw()}),h('span',{class:'m'},'신규는 PlanID 비우거나 0')));
-const g=grid(b,'InputPlan',{ro:['Status','ResultQty'],opts:{Management:()=>M.T('Management').map(x=>x.Management)},def:()=>({PlanID:0,PlanDate:M.now().slice(0,10),PlanQty:1000,ResultQty:0,Status:'계획수립'}),
- flt:r=>r.PlanDate>=st.sd&&r.PlanDate<=st.ed&&(st.m=='전체'||r.Management==st.m),ins:d=>P.planSave(d),upd:d=>P.planSave(d),del:o=>M.del('InputPlan',o.PlanID)});
-b.append(h('div',{class:'bar'},btn('투입연결 → LOT생성',()=>g.sel&&+g.sel.PlanID?location.href='lot.html?plan='+g.sel.PlanID:toast('저장된 계획 행을 클릭하세요'))));
-});</script></body></html>

@@ -9,6 +9,7 @@ const menuConfig = window.SITE_MENU_CONFIG || SITE_MENU_CONFIG;
 const openTabs = [];
 let activeTabKey = "";
 let tabSequence = 0;
+let mermaidSequence = 0;
 let isMenuCollapsed = true;
 
 function escapeHtml(text) {
@@ -221,6 +222,7 @@ async function loadContent(path, mode = "auto", target = editorContent) {
         if (ext === "html" || ext === "htm") {
             target.innerHTML = text;
             typesetMath(target);
+            renderMermaid(target);
             return;
         }
 
@@ -248,6 +250,56 @@ async function loadContent(path, mode = "auto", target = editorContent) {
 function typesetMath(target) {
     if (window.MathJax && typeof MathJax.typesetPromise === "function") {
         MathJax.typesetPromise([target]).catch(error => console.log(`MathJax typeset failed: ${error.message}`));
+    }
+}
+
+function extractMermaidSource(node) {
+    if (node.dataset.mermaidSource) return node.dataset.mermaidSource;
+
+    const raw = node.innerHTML
+        .replace(/<br\s*\/?>/gi, "<br/>")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#0?39;/g, "'")
+        .trim();
+
+    node.dataset.mermaidSource = raw;
+    return raw;
+}
+
+async function renderMermaid(target) {
+    const nodes = target.querySelectorAll(".mermaid");
+    if (!nodes.length) return;
+    if (!window.mermaid || typeof window.mermaid.render !== "function") return;
+
+    window.mermaid.initialize({
+        startOnLoad: false,
+        theme: "default",
+        securityLevel: "loose",
+        flowchart: {
+            useMaxWidth: true,
+            htmlLabels: true
+        }
+    });
+
+    for (const node of nodes) {
+        const source = extractMermaidSource(node);
+        if (!source) continue;
+
+        const id = `mermaid-svg-${++mermaidSequence}`;
+        try {
+            const { svg, bindFunctions } = await window.mermaid.render(id, source);
+            node.innerHTML = svg;
+            node.classList.add("mermaid-rendered");
+            if (typeof bindFunctions === "function") bindFunctions(node);
+        } catch (error) {
+            console.warn("Mermaid render failed:", error);
+            const fallback = document.getElementById(id);
+            if (fallback) fallback.remove();
+            node.textContent = source;
+        }
     }
 }
 

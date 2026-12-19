@@ -1,6 +1,0 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MES Developer</title><link rel="stylesheet" href="mes.css"></head><body>
-<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
-const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('master','DB마스터 (테이블 직접편집)');
-const t=q.get('t')||'Routing';b.append(h('div',{class:'bar'},h('label',{},'테이블'),dd(Object.keys(M.COLS),t,v=>location.href='master.html?t='+v),h('span',{class:'m'},'PK: '+M.PK[t]+' · 참조: '+M.FK.filter(f=>f[0]==t).map(f=>f[1]+'→'+f[2]).join(', '))));
-grid(b,t,{});
-});</script></body></html>

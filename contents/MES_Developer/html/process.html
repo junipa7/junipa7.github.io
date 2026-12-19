@@ -1,6 +1,0 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MES Developer</title><link rel="stylesheet" href="mes.css"></head><body>
-<script src="mes-seed.js"></script><script src="mes-db.js"></script><script src="mes-api.js"></script><script src="mes-ui.js"></script><script>
-const {h,dd,inp,btn,toast,run,tb,page,grid,q}=MES.ui,M=MES,P=M.P;M.ready.then(async()=>{const b=page('process','공정Master');
-let f='전체';b.append(h('div',{class:'bar'},h('label',{},'공정종류'),dd(['전체','작업공정','검사공정'],f,v=>{f=v;g.draw()})));
-const g=grid(b,'Process',{cols:['Process','Name','Work','Type','MachineFlag','EventTime','EventUser'],ro:['EventTime','EventUser'],opts:{Work:['완료','시작/완료'],Type:['작업공정','검사공정'],MachineFlag:['Y','N']},def:()=>({Work:'완료',Type:'작업공정',MachineFlag:'Y'}),flt:r=>f=='전체'||r.Type==f});
-});</script></body></html>
